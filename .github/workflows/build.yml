@@ -1,4 +1,4 @@
-name: Build IPA
+name: Compilar IPA
 
 on:
   push:
@@ -30,10 +30,18 @@ jobs:
       # Homebrew ya no publica binarios nuevos para Intel.
       - name: Instalar XcodeGen
         env:
+          GH_TOKEN: ${{ github.token }}
           XCODEGEN_VERSION: "2.46.0"
         run: |
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" \
-            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          for intento in 1 2 3; do
+            gh release download "$XCODEGEN_VERSION" \
+              --repo yonaskolb/XcodeGen \
+              --pattern xcodegen.zip \
+              --dir "$RUNNER_TEMP" \
+              --clobber && break
+            echo "Intento $intento fallido"
+            sleep 10
+          done
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
 
