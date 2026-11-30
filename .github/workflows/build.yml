@@ -1,0 +1,68 @@
+name: Compilar IPA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Versiones
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto
+        run: xcodegen generate
+
+      - name: Compilar sin firma
+        shell: bash
+        run: |
+          xcodebuild \
+            -project Epona.xcodeproj \
+            -scheme Epona \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            clean build | tee xcodebuild.log | xcbeautify --renderer github-actions
+
+      - name: Empaquetar IPA
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/Epona.app dist/Payload/
+          cd dist
+          zip -qry Epona-unsigned.ipa Payload
+
+      - name: Subir IPA
+        uses: actions/upload-artifact@v7
+        with:
+          name: Epona-unsigned-ipa
+          path: dist/Epona-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Subir registro si falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
+          if-no-files-found: ignore

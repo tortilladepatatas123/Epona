@@ -1,0 +1,8 @@
+# Generados por XcodeGen
+*.xcodeproj
+Epona/Info.plist
+
+build/
+dist/
+*.log
+.DS_Store
