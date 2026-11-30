@@ -33,14 +33,14 @@ struct RootView: View {
 private struct MainTabView: View {
     var body: some View {
         TabView {
-            Tab("Fotos", systemImage: "photo.on.rectangle") {
+            Tab("Fototeca", systemImage: "photo.on.rectangle") {
                 NavigationStack {
-                    AssetGridView(source: .all, title: "Fotos")
+                    AssetGridView(source: .all, title: "Fototeca")
                 }
             }
-            Tab("Álbumes", systemImage: "rectangle.stack") {
+            Tab("Colecciones", systemImage: "rectangle.stack") {
                 NavigationStack {
-                    AlbumsView()
+                    CollectionsView()
                 }
             }
         }

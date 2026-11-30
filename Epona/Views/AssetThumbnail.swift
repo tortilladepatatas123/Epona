@@ -9,6 +9,7 @@ struct AssetThumbnail: View {
     // Se reciben aparte para que SwiftUI redibuje cuando cambian.
     let isFavorite: Bool
     let modificationDate: Date?
+    let showsBadges: Bool
 
     @Environment(\.displayScale) private var displayScale
     @State private var image: UIImage?
@@ -20,10 +21,11 @@ struct AssetThumbnail: View {
         let side: CGFloat
     }
 
-    init(asset: PHAsset, isFavorite: Bool, modificationDate: Date?) {
+    init(asset: PHAsset, isFavorite: Bool, modificationDate: Date?, showsBadges: Bool = true) {
         self.asset = asset
         self.isFavorite = isFavorite
         self.modificationDate = modificationDate
+        self.showsBadges = showsBadges
     }
 
     var body: some View {
@@ -45,7 +47,7 @@ struct AssetThumbnail: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                if asset.mediaType == .video {
+                if showsBadges && asset.mediaType == .video {
                     badge(Text(Duration.seconds(asset.duration),
                                format: .time(pattern: .minuteSecond)))
                 }

@@ -6,7 +6,7 @@ Galería de fotos y vídeos para iOS, escrita en Swift y SwiftUI. Software libre
 
 - Cuadrícula de la fototeca; pellizca para cambiar el número de columnas.
 
-- Álbumes propios y del sistema, como: favoritos, vídeos, capturas, panorámicas...
+- Colecciones: accesos fijados, álbumes propios y tipos de contenido (vídeos, selfis, capturas, panorámicas...).
 
 - Visor con paginación, zoom en fotos y reproducción de vídeo.
 
